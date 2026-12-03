@@ -80,6 +80,41 @@
   line-height: 1;
   letter-spacing: -0.035em;
 }
+/* The line under the clock that changes every 40 s */
+.whisper {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  max-width: 30em;
+  font-size: clamp(1.02rem, 2.3vh, 1.2rem);
+  line-height: 1.4;
+  color: var(--lav-2);
+  animation: whisper-in 2.4s ease-in-out backwards;
+}
+.whisper > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.whisper strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+.whisper-icon {
+  flex: none;
+  margin-top: 3px;
+  color: var(--rose);
+}
+@keyframes whisper-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(2px);
+  }
+}
 .clock-period {
   font-size: 1.6rem;
   font-weight: 400;

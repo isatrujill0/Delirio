@@ -4,6 +4,7 @@ import { ControlDock, NavRail, TopBar } from './DeviceChrome';
 import { Petals } from '../components/Brand';
 import { Sky } from '../components/Sky';
 import { RestMode } from '../components/RestMode';
+import { Fireflies } from '../components/Fireflies';
 import { NotificationCenter } from '../components/NotificationCenter';
 import { SettingsPanel } from '../pages/SettingsPanel';
 import { useAppData } from '../hooks/useAppData';
@@ -151,6 +152,7 @@ export function DeviceLayout({ children }: { children: ReactNode }) {
         ))}
       </div>
 
+      <Fireflies />
       <TouchHalos sound={prefs.touchSound} />
       {resting && <RestMode onWake={() => setResting(false)} />}
 

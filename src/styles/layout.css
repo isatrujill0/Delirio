@@ -993,3 +993,63 @@ html[data-motion='reduce'] .is-entering .col-list > * {
     opacity: 0;
   }
 }
+
+/* ── Fireflies: a few soft lights rising slowly over the whole screen ── */
+.fireflies {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+.firefly {
+  position: absolute;
+  bottom: -20px;
+  animation: firefly-rise 28s linear infinite;
+  will-change: transform, opacity;
+}
+.firefly i {
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 25%, rgb(220 205 255 / 0.9) 45%, rgb(190 170 255 / 0) 72%);
+  box-shadow: 0 0 calc(var(--size) * 2.2) rgb(200 180 255 / var(--glow));
+  animation: firefly-sway var(--sway) ease-in-out infinite alternate;
+}
+@keyframes firefly-rise {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(-110vh);
+    opacity: 0;
+  }
+}
+@keyframes firefly-sway {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(14px);
+  }
+}
+/* None with reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .fireflies {
+    display: none;
+  }
+}
+html[data-motion='reduce'] .fireflies {
+  display: none;
+}

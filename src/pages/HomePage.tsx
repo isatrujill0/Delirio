@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Heart, MapPin, MessageCircle, CalendarClock, Pill } from 'lucide-react';
+import { Heart, MapPin, MessageCircle, CalendarClock, Pill, Sparkles } from 'lucide-react';
 import { useAppData } from '../hooks/useAppData';
 import { unreadFromFamily } from '../services/messages';
 import { useUI } from '../hooks/useUI';
@@ -34,6 +34,57 @@ function Greeting() {
         <span className="clock-period">{period}</span>
       </p>
     </section>
+  );
+}
+
+const WHISPER_EVERY_MS = 40_000;
+
+/** Short, warm lines for each part of the day. */
+const ENCOURAGEMENT: Record<ReturnType<typeof partOfDay>, string[]> = {
+  madrugada: ['Es de madrugada. Está bien volver a dormir.', 'Todo está tranquilo. Tu equipo está cerca.', 'Respira despacio. Aquí estás a salvo.'],
+  mañana: ['Un nuevo día empieza. Vas a tu ritmo.', 'Cada día es un paso más.', 'Hoy también hay personas pensando en ti.', 'Respira hondo y suelta el aire despacio.'],
+  tarde: ['Buen momento para escuchar música suave.', 'Descansar también es avanzar.', 'Tu familia está contigo, aunque no la veas.', 'Lo estás haciendo muy bien.'],
+  noche: ['Ya es de noche. Es hora de descansar.', 'Hoy hiciste suficiente. Puedes descansar.', 'Cierra los ojos un momento y respira.', 'Mañana será otro día.'],
+};
+
+/**
+ * A line under the clock that changes every so often with a slow fade: a warm phrase for the time
+ * of day, alternating with the latest words from the family. Inicio never looks quite the same.
+ */
+function Whisper() {
+  const { data } = useAppData();
+  const now = useNow();
+  const [turn, setTurn] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => document.visibilityState === 'visible' && setTurn((t) => t + 1), WHISPER_EVERY_MS);
+    return () => window.clearInterval(id);
+  }, []);
+  const phrases = ENCOURAGEMENT[partOfDay(now.getHours())];
+  const family = data.messages
+    .filter((m) => m.from === 'contacto' && m.kind === 'texto' && m.text.trim())
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, 5)
+    .map((m) => ({ id: m.id, text: m.text, who: data.contacts.find((c) => c.id === m.contactId)?.name }))
+    .filter((m) => m.who);
+  // Odd turns show family words (when there are any); even turns show a phrase.
+  const fromFamily = turn % 2 === 1 && family.length > 0;
+  const line = fromFamily ? family[Math.floor(turn / 2) % family.length] : { id: `f-${turn}`, text: phrases[Math.floor(turn / 2) % phrases.length], who: undefined };
+  return (
+    <p className="whisper" key={line.id + turn} aria-live="off">
+      {line.who ? (
+        <>
+          <Heart size={18} strokeWidth={2} aria-hidden="true" className="whisper-icon" />
+          <span>
+            <strong>{line.who}:</strong> {line.text}
+          </span>
+        </>
+      ) : (
+        <>
+          <Sparkles size={18} strokeWidth={1.8} aria-hidden="true" className="whisper-icon" />
+          <span>{line.text}</span>
+        </>
+      )}
+    </p>
   );
 }
 
@@ -149,6 +200,7 @@ export function HomePage() {
     <div className="page home">
       <div className="home-left">
         <Greeting />
+        <Whisper />
         <NextUp />
       </div>
       <FamilyCard />
