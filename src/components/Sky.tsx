@@ -29,6 +29,11 @@ export function Sky({ part }: { part: PartOfDay }) {
       {PARTS.map((p) => (
         <div key={p} className={`sky-layer sky-${p === 'mañana' ? 'manana' : p}`} data-on={p === part} />
       ))}
+      <div className="aurora">
+        <i className="aurora-a" />
+        <i className="aurora-b" />
+        <i className="aurora-c" />
+      </div>
       <div className="sky-glow" />
       <svg className="sky-stars" data-on={starry} viewBox="0 0 100 100" preserveAspectRatio="none">
         {[0, 1, 2].map((g) => (

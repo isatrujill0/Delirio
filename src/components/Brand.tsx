@@ -51,7 +51,8 @@ export function Petals() {
           <path d="M860 360 C900 250 1020 190 1160 210 C1260 226 1280 300 1260 360 Z" fill="url(#pg2)" opacity="0.85" />
           <path d="M930 340 C990 270 1060 236 1170 228" stroke="url(#vein)" strokeWidth="2" fill="none" />
         </g>
-        <path className="wave" d="M0 300 C200 250 380 330 600 290 C820 250 1000 320 1200 280 L1200 360 L0 360 Z" fill="url(#pg3)" />
+        <path className="wave wave-b" d="M-160 312 C60 340 260 270 520 300 C760 328 980 262 1360 298 L1360 360 L-160 360 Z" fill="url(#pg3)" opacity="0.7" />
+        <path className="wave" d="M-160 312 C-90 300 -40 304 0 300 C200 250 380 330 600 290 C820 250 1000 320 1200 280 C1260 268 1320 276 1360 286 L1360 360 L-160 360 Z" fill="url(#pg3)" />
       </svg>
     </div>
   );
