@@ -127,6 +127,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
             </div>
           </div>
           <Toggle label="Silenciar todo" checked={data.prefs.muted} onChange={(v) => setPrefs({ muted: v })} />
+          <Toggle label="Sonido al tocar" hint="Un tono muy suave al tocar un botón." checked={data.prefs.touchSound} onChange={(v) => setPrefs({ touchSound: v })} />
           <button className="btn btn-ghost" onClick={() => audioEngine.chime()}>
             Probar sonido
           </button>

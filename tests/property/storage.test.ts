@@ -280,7 +280,7 @@ const validData: fc.Arbitrary<AppData> = fc.record({
   location: text,
   weather: fc.record({ city: text, tempC: fc.integer({ min: -40, max: 60 }), condition: text }),
   prefs: fc.record({
-    volume: fc.integer({ min: 0, max: 100 }), muted: bool, textSize: fc.constantFrom('normal', 'grande', 'muy-grande') as fc.Arbitrary<AppData['prefs']['textSize']>, reduceMotion: bool, restMode: bool,
+    volume: fc.integer({ min: 0, max: 100 }), muted: bool, textSize: fc.constantFrom('normal', 'grande', 'muy-grande') as fc.Arbitrary<AppData['prefs']['textSize']>, reduceMotion: bool, restMode: bool, touchSound: bool,
     notifications: fc.record({ enabled: bool, sound: bool, treatments: bool, procedures: bool, messages: bool }),
   }),
   contacts: uniq(contactBody, 'c'),

@@ -29,6 +29,7 @@ export function createDemoData(now = new Date()): AppData {
       textSize: 'normal',
       reduceMotion: false,
       restMode: true,
+      touchSound: false,
       notifications: { enabled: true, sound: true, treatments: true, procedures: true, messages: true },
     },
     contacts: [

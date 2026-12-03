@@ -28,6 +28,33 @@ function busy(): boolean {
   return 'speechSynthesis' in window && window.speechSynthesis.speaking;
 }
 
+/** A soft violet ring where the screen was touched, confirming the touch. */
+function TouchHalos({ sound }: { sound: boolean }) {
+  const [halos, setHalos] = useState<{ id: number; x: number; y: number }[]>([]);
+  const next = useRef(1);
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      const target = e.target as Element | null;
+      const control = target?.closest?.('button:not(:disabled), [role="switch"], a[href], .chip, .tile');
+      if (sound && control) audioEngine.tap();
+      const motion = document.documentElement.dataset.motion !== 'reduce' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!motion || !control) return;
+      const id = next.current++;
+      setHalos((h) => [...h.slice(-3), { id, x: e.clientX, y: e.clientY }]);
+      window.setTimeout(() => setHalos((h) => h.filter((x) => x.id !== id)), 700);
+    };
+    window.addEventListener('pointerdown', onDown, { capture: true, passive: true });
+    return () => window.removeEventListener('pointerdown', onDown, { capture: true });
+  }, [sound]);
+  return (
+    <>
+      {halos.map((h) => (
+        <span key={h.id} className="touch-halo" style={{ left: h.x, top: h.y }} aria-hidden="true" />
+      ))}
+    </>
+  );
+}
+
 const STORAGE_MSG = {
   quota: 'No hay espacio para guardar los cambios en este dispositivo. Pide ayuda para liberar espacio.',
   unavailable: 'No se pueden guardar los cambios en este navegador (¿modo privado?).',
@@ -124,6 +151,7 @@ export function DeviceLayout({ children }: { children: ReactNode }) {
         ))}
       </div>
 
+      <TouchHalos sound={prefs.touchSound} />
       {resting && <RestMode onWake={() => setResting(false)} />}
 
       {panel === 'notificaciones' && <NotificationCenter items={notifications} onClose={() => openPanel(null)} />}

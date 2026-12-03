@@ -2924,3 +2924,74 @@ html:not([data-text='normal']) .family-card {
 .flight-bottom .btn {
   pointer-events: auto;
 }
+
+/* ── Small living details ── */
+/* Weather: the rays turn slowly, the sun glows, the cloud drifts, the rain falls. */
+.weather-art .wa-rays {
+  transform-box: view-box;
+  transform-origin: 48px 40px;
+  animation: wa-turn 60s linear infinite;
+}
+.weather-art .wa-core {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wa-glow 6s ease-in-out infinite alternate;
+}
+.weather-art .wa-cloud {
+  animation: wa-drift 9s ease-in-out infinite alternate;
+}
+.weather-art .wa-drop {
+  animation: wa-fall 1.6s ease-in infinite;
+}
+@keyframes wa-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes wa-glow {
+  from {
+    transform: scale(0.96);
+    filter: brightness(1);
+  }
+  to {
+    transform: scale(1.04);
+    filter: brightness(1.12);
+  }
+}
+@keyframes wa-drift {
+  from {
+    transform: translateX(-3px);
+  }
+  to {
+    transform: translateX(4px);
+  }
+}
+@keyframes wa-fall {
+  from {
+    transform: translate(0, -6px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(-3px, 6px);
+    opacity: 0;
+  }
+}
+
+/* "Estás recibiendo atención": the dot breathes at a calm 6 breaths a minute (4 s in, 6 s out). */
+.tile .pulse-dot {
+  animation: calm-breath 10s ease-in-out infinite;
+}
+@keyframes calm-breath {
+  0%,
+  100% {
+    transform: scale(0.9);
+    box-shadow: 0 0 0 0 rgb(184 173 255 / 0.5), 0 0 10px rgb(184 156 255 / 0.6);
+  }
+  40% {
+    transform: scale(1.22);
+    box-shadow: 0 0 0 8px rgb(184 173 255 / 0.12), 0 0 26px rgb(184 156 255 / 1);
+  }
+}

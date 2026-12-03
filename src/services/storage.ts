@@ -160,6 +160,7 @@ export function sanitize(raw: unknown, defaults: AppData): AppData {
     textSize: TEXT_SIZES.includes(p.textSize as TextSize) ? (p.textSize as TextSize) : defaults.prefs.textSize,
     reduceMotion: bool(p.reduceMotion, defaults.prefs.reduceMotion),
     restMode: bool(p.restMode, defaults.prefs.restMode),
+    touchSound: bool(p.touchSound, defaults.prefs.touchSound),
     notifications: {
       enabled: bool(n.enabled, dn.enabled),
       sound: bool(n.sound, dn.sound),

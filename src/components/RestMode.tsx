@@ -4,6 +4,7 @@ import { useAppData } from '../hooks/useAppData';
 import { useNow } from '../hooks/useNow';
 import { clock, longDate, partOfDay } from '../services/time';
 import { MediaImage } from './Media';
+import { ClockDigits } from './ClockDigits';
 
 const TURN_MS = 20_000;
 const GREETING = { madrugada: 'Hola', mañana: 'Buenos días', tarde: 'Buenas tardes', noche: 'Buenas noches' } as const;
@@ -64,7 +65,9 @@ export function RestMode({ onWake }: { onWake: () => void }) {
           {data.userName && `, ${data.userName}`}
         </p>
         <p className="rest-clock num">
-          <time dateTime={now.toISOString()}>{time}</time>
+          <time dateTime={now.toISOString()}>
+            <ClockDigits time={time} />
+          </time>
           <span className="rest-period">{period}</span>
         </p>
         <p className="rest-date">

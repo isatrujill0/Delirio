@@ -322,6 +322,25 @@ class AudioEngine {
     o.stop(t0 + seconds + 0.05);
   }
 
+  /** Barely-there tone for a touch: a short sine that glides down (synthesized; follows the volume). */
+  tap() {
+    this.unlock();
+    const ctx = this.ctx;
+    if (!ctx || this.level === 0) return;
+    const t0 = ctx.currentTime;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(880, t0);
+    o.frequency.exponentialRampToValueAtTime(620, t0 + 0.14);
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(0.07 * this.level, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+    o.connect(g).connect(ctx.destination);
+    o.start(t0);
+    o.stop(t0 + 0.26);
+  }
+
   /** Soft two-note chime for notifications (synthesized; respects the device volume). */
   chime() {
     this.unlock();

@@ -111,6 +111,8 @@ export interface Preferences {
   reduceMotion: boolean;
   /** Rest mode: after a few minutes without touches, a calm clock with family photos. */
   restMode: boolean;
+  /** A very soft tone on every touch of a button (off by default). */
+  touchSound: boolean;
   notifications: {
     enabled: boolean;
     sound: boolean;

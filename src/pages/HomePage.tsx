@@ -9,6 +9,7 @@ import { nextDose, orderProcedures } from '../services/care';
 import { MediaImage, DemoTag } from '../components/Media';
 import { Sheet } from '../components/Sheet';
 import { WeatherArt } from '../components/WeatherArt';
+import { ClockDigits } from '../components/ClockDigits';
 
 const GREETING = { madrugada: 'Hola', mañana: 'Buenos días', tarde: 'Buenas tardes', noche: 'Buenas noches' } as const;
 
@@ -27,7 +28,9 @@ function Greeting() {
         {day}.
       </p>
       <p className="clock num" aria-live="off">
-        <time dateTime={now.toISOString()}>{time}</time>
+        <time dateTime={now.toISOString()}>
+          <ClockDigits time={time} />
+        </time>
         <span className="clock-period">{period}</span>
       </p>
     </section>

@@ -1,5 +1,5 @@
 import { Bell, Heart, House, Minus, Music2, Plus, Settings, Users, Volume2, VolumeX, Pause, Play, LoaderCircle, LockKeyholeOpen, BellRing, Inbox } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { NurseCall, type ActiveCall } from '../components/NurseCall';
 import type { SectionId } from '../types';
 import { SynkLogo } from '../components/Brand';
@@ -60,9 +60,24 @@ export function TopBar({ unread }: { unread: number }) {
 
 export function NavRail() {
   const { section, go } = useUI();
+  // The highlight is one shape that glides to the chosen section instead of jumping.
+  const list = useRef<HTMLUListElement>(null);
+  const [pill, setPill] = useState<{ top: number; height: number } | null>(null);
+  useLayoutEffect(() => {
+    const measure = () => {
+      // Measured on the list item: it is positioned, so it is what offsetTop is relative to the list.
+      const el = list.current?.querySelector<HTMLElement>('.rail-item.is-active')?.closest('li');
+      setPill(el ? { top: el.offsetTop, height: el.offsetHeight } : null);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (list.current) ro.observe(list.current);
+    return () => ro.disconnect();
+  }, [section]);
   return (
     <nav className="rail" aria-label="Secciones">
-      <ul>
+      <ul ref={list}>
+        {pill && <li className="rail-pill" style={{ transform: `translateY(${pill.top}px)`, height: pill.height }} aria-hidden="true" />}
         {SECTIONS.map(({ id, label, Icon }) => (
           <li key={id}>
             <button className={`rail-item ${section === id ? 'is-active' : ''}`} aria-current={section === id ? 'page' : undefined} onClick={() => go(id)}>
