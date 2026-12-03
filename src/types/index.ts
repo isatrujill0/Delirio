@@ -109,6 +109,8 @@ export interface Preferences {
   muted: boolean;
   textSize: TextSize;
   reduceMotion: boolean;
+  /** Rest mode: after a few minutes without touches, a calm clock with family photos. */
+  restMode: boolean;
   notifications: {
     enabled: boolean;
     sound: boolean;

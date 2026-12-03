@@ -3,6 +3,7 @@ import { CircleAlert, CircleCheck, Info, X } from 'lucide-react';
 import { ControlDock, NavRail, TopBar } from './DeviceChrome';
 import { Petals } from '../components/Brand';
 import { Sky } from '../components/Sky';
+import { RestMode } from '../components/RestMode';
 import { NotificationCenter } from '../components/NotificationCenter';
 import { SettingsPanel } from '../pages/SettingsPanel';
 import { useAppData } from '../hooks/useAppData';
@@ -17,6 +18,15 @@ const SKY_PREVIEW = (() => {
   const v = new URLSearchParams(window.location.search).get('cielo')?.replace('manana', 'mañana');
   return (['madrugada', 'mañana', 'tarde', 'noche'] as const).find((p) => p === v) as PartOfDay | undefined;
 })();
+
+const REST_AFTER_MS = 3 * 60_000;
+
+/** Something the patient is watching or listening to that rest mode must not cover. */
+function busy(): boolean {
+  if (document.querySelector('[role="dialog"]')) return true; // a sheet, a game, a call, the settings
+  if ([...document.querySelectorAll('video')].some((v) => !v.paused)) return true;
+  return 'speechSynthesis' in window && window.speechSynthesis.speaking;
+}
 
 const STORAGE_MSG = {
   quota: 'No hay espacio para guardar los cambios en este dispositivo. Pide ayuda para liberar espacio.',
@@ -39,7 +49,7 @@ function Stage({ children }: { children: ReactNode }) {
 
 export function DeviceLayout({ children }: { children: ReactNode }) {
   const { data, storageError, storageErrorCount } = useAppData();
-  const { section, sub, panel, openPanel, toasts, dismissToast, toast } = useUI();
+  const { section, sub, panel, openPanel, toasts, dismissToast, toast, resting, setResting } = useUI();
   const now = useNow();
   const { prefs } = data;
 
@@ -49,6 +59,27 @@ export function DeviceLayout({ children }: { children: ReactNode }) {
     document.documentElement.dataset.text = prefs.textSize;
     document.documentElement.dataset.motion = prefs.reduceMotion ? 'reduce' : 'auto';
   }, [prefs.textSize, prefs.reduceMotion]);
+
+  // Rest mode after a few minutes without touches (only when nothing else is open or playing).
+  useEffect(() => {
+    if (!prefs.restMode || resting) return;
+    let last = Date.now();
+    const touched = () => (last = Date.now());
+    const opts = { capture: true, passive: true } as const;
+    window.addEventListener('pointerdown', touched, opts);
+    window.addEventListener('keydown', touched, opts);
+    const id = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - last < REST_AFTER_MS) return;
+      if (busy()) return void (last = Date.now());
+      setResting(true);
+    }, 5000);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener('pointerdown', touched, opts);
+      window.removeEventListener('keydown', touched, opts);
+    };
+  }, [prefs.restMode, resting, setResting]);
 
   const notifications = useMemo(() => deriveNotifications(data, now), [data, now]);
 
@@ -73,7 +104,7 @@ export function DeviceLayout({ children }: { children: ReactNode }) {
   }, [storageError, storageErrorCount, toast]);
 
   return (
-    <div className="device">
+    <div className={`device${resting ? ' is-resting' : ''}`}>
       <Sky part={SKY_PREVIEW ?? partOfDay(now.getHours())} />
       <Petals />
       <TopBar unread={notifications.length} />
@@ -92,6 +123,8 @@ export function DeviceLayout({ children }: { children: ReactNode }) {
           </div>
         ))}
       </div>
+
+      {resting && <RestMode onWake={() => setResting(false)} />}
 
       {panel === 'notificaciones' && <NotificationCenter items={notifications} onClose={() => openPanel(null)} />}
       {panel === 'ajustes' && <SettingsPanel onClose={() => openPanel(null)} />}

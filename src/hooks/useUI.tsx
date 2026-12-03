@@ -18,6 +18,9 @@ interface UICtx {
   dismissToast: (id: number) => void;
   panel: 'ajustes' | 'notificaciones' | null;
   openPanel: (p: 'ajustes' | 'notificaciones' | null) => void;
+  /** Rest mode on screen (clock and family photos after a while without touches). */
+  resting: boolean;
+  setResting: (v: boolean) => void;
 }
 
 const UIContext = createContext<UICtx | null>(null);
@@ -27,6 +30,7 @@ export function UIProvider({ children }: { children: ReactNode }) {
   const [sub, setSub] = useState<string | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [panel, openPanel] = useState<UICtx['panel']>(null);
+  const [resting, setResting] = useState(false);
   const nextId = useRef(1);
 
   const go = useCallback((s: SectionId, next: string | null = null) => {
@@ -45,8 +49,8 @@ export function UIProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ section, sub, go, toasts, toast, dismissToast, panel, openPanel }),
-    [section, sub, go, toasts, toast, dismissToast, panel],
+    () => ({ section, sub, go, toasts, toast, dismissToast, panel, openPanel, resting, setResting }),
+    [section, sub, go, toasts, toast, dismissToast, panel, resting],
   );
   return <UIContext.Provider value={value}>{children}</UIContext.Provider>;
 }

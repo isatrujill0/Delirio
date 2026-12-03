@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RotateCcw, Volume1, Volume2 } from 'lucide-react';
+import { Moon, RotateCcw, Volume1, Volume2 } from 'lucide-react';
 import type { Preferences, TextSize } from '../types';
 import { Sheet, Confirm } from '../components/Sheet';
 import { Field, Segmented, Toggle } from '../components/Form';
@@ -13,7 +13,7 @@ type Tab = 'general' | 'sonido' | 'avisos' | 'contenido' | 'acerca';
 
 export function SettingsPanel({ onClose }: { onClose: () => void }) {
   const { data, update, resetDemo } = useAppData();
-  const { toast } = useUI();
+  const { toast, setResting } = useUI();
   const [tab, setTab] = useState<Tab>('general');
   const [name, setName] = useState(data.userName);
   const [nameError, setNameError] = useState('');
@@ -96,6 +96,21 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
             />
           </div>
           <Toggle label="Reducir movimiento" hint="Quita animaciones y efectos de movimiento." checked={data.prefs.reduceMotion} onChange={(v) => setPrefs({ reduceMotion: v })} />
+          <Toggle
+            label="Modo reposo"
+            hint="Tras 3 minutos sin tocar la pantalla, muestra la hora con las fotos y los mensajes de la familia."
+            checked={data.prefs.restMode}
+            onChange={(v) => setPrefs({ restMode: v })}
+          />
+          <button
+            className="btn btn-ghost"
+            onClick={() => {
+              onClose();
+              setResting(true);
+            }}
+          >
+            <Moon size={20} /> Ver el modo reposo ahora
+          </button>
         </div>
       )}
 
