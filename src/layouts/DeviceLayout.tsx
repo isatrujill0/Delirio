@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CircleAlert, CircleCheck, Info, X } from 'lucide-react';
 import { ControlDock, NavRail, TopBar } from './DeviceChrome';
 import { Petals } from '../components/Brand';
+import { Sky } from '../components/Sky';
 import { NotificationCenter } from '../components/NotificationCenter';
 import { SettingsPanel } from '../pages/SettingsPanel';
 import { useAppData } from '../hooks/useAppData';
@@ -9,12 +10,32 @@ import { useUI } from '../hooks/useUI';
 import { useNow } from '../hooks/useNow';
 import { audioEngine } from '../services/audioEngine';
 import { deriveNotifications } from '../services/notifications';
+import { partOfDay, type PartOfDay } from '../services/time';
+
+/** `?cielo=noche` (or madrugada, mañana, tarde) previews one sky without waiting for that hour. */
+const SKY_PREVIEW = (() => {
+  const v = new URLSearchParams(window.location.search).get('cielo')?.replace('manana', 'mañana');
+  return (['madrugada', 'mañana', 'tarde', 'noche'] as const).find((p) => p === v) as PartOfDay | undefined;
+})();
 
 const STORAGE_MSG = {
   quota: 'No hay espacio para guardar los cambios en este dispositivo. Pide ayuda para liberar espacio.',
   unavailable: 'No se pueden guardar los cambios en este navegador (¿modo privado?).',
   corrupt: 'Los datos guardados estaban dañados: se guardó una copia y se cargaron los datos de demostración.',
 };
+
+/**
+ * The section on screen. `is-entering` lasts just long enough for the staggered entrance, so
+ * anything opened later inside the page (a sheet, a game) is not caught by that animation.
+ */
+function Stage({ children }: { children: ReactNode }) {
+  const [entering, setEntering] = useState(true);
+  useEffect(() => {
+    const id = window.setTimeout(() => setEntering(false), 1400);
+    return () => window.clearTimeout(id);
+  }, []);
+  return <main className={`stage${entering ? ' is-entering' : ''}`}>{children}</main>;
+}
 
 export function DeviceLayout({ children }: { children: ReactNode }) {
   const { data, storageError, storageErrorCount } = useAppData();
@@ -53,12 +74,11 @@ export function DeviceLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="device">
+      <Sky part={SKY_PREVIEW ?? partOfDay(now.getHours())} />
       <Petals />
       <TopBar unread={notifications.length} />
       <NavRail />
-      <main className="stage" key={`${section}:${sub ?? ''}`}>
-        {children}
-      </main>
+      <Stage key={`${section}:${sub ?? ''}`}>{children}</Stage>
       <ControlDock />
 
       <div className="toasts" role="status" aria-live="polite">

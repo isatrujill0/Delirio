@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Heart, MapPin, MessageCircle, CalendarClock, Pill } from 'lucide-react';
 import { useAppData } from '../hooks/useAppData';
 import { unreadFromFamily } from '../services/messages';
@@ -64,24 +64,65 @@ function NextUp() {
   );
 }
 
+const PHOTO_EVERY_MS = 25_000;
+
+/** Family photos take turns on the home card, cross-fading slowly; a new message makes the card glow. */
 function FamilyCard() {
   const { data } = useAppData();
-  const cover = data.photos[0]?.src;
+  const photos = data.photos.filter((p) => p.src);
+  const [turn, setTurn] = useState(0);
+  const count = photos.length;
+  useEffect(() => {
+    if (count < 2) return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      setTurn((t) => t + 1);
+    }, PHOTO_EVERY_MS);
+    return () => window.clearInterval(id);
+  }, [count]);
+  const current = count ? photos[turn % count] : undefined;
+  // The photo that was showing stays underneath while the new one fades in over it.
+  const previous = turn > 0 && count > 1 ? photos[(turn - 1) % count] : undefined;
+
   // A notice only: the card is not tappable. Messages are opened from Mi gente.
   const unread = unreadFromFamily(data.messages).sort((x, y) => y.createdAt - x.createdAt);
   const names = [...new Set(unread.map((m) => data.contacts.find((c) => c.id === m.contactId)?.name).filter(Boolean))] as string[];
   const notice =
     unread.length === 0 ? null : names.length === 1 ? `${unread.length === 1 ? 'Mensaje nuevo' : `${unread.length} mensajes nuevos`} de ${names[0]}` : `Mensajes nuevos de ${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
+
+  // Glow for a few seconds when a new family message arrives while the screen is open.
+  const [glow, setGlow] = useState(false);
+  const lastUnread = useRef(unread.length);
+  useEffect(() => {
+    const grew = unread.length > lastUnread.current;
+    lastUnread.current = unread.length;
+    if (!grew) return;
+    setGlow(true);
+    const id = window.setTimeout(() => setGlow(false), 4500);
+    return () => window.clearTimeout(id);
+  }, [unread.length]);
+
   return (
     <div className="home-right">
-      <article className="family-card" aria-label="Tu familia">
-        <MediaImage src={cover} alt="Foto de tu familia" className="family-photo" />
+      <article className={`family-card${glow ? ' family-card-glow' : ''}`} aria-label="Tu familia">
+        {/* Kept in album order (never moved in the DOM) so the slow zoom of the outgoing photo does not restart. */}
+        {photos
+          .filter((p) => p === current || p === previous)
+          .map((p) => (
+            <MediaImage
+              key={p.id}
+              src={p.src}
+              alt={p === current ? (p.caption ? `Foto: ${p.caption}` : 'Foto de tu familia') : ''}
+              className={`family-photo family-photo-in kenburns${p === current ? ' is-current' : ''}`}
+            />
+          ))}
+        {!current && <MediaImage src={undefined} alt="Foto de tu familia" className="family-photo" />}
         <span className="family-label">
-          <Heart size={16} strokeWidth={2} aria-hidden="true" /> Tu familia
+          <Heart size={16} strokeWidth={2} aria-hidden="true" /> {current === photos[0] || !current?.caption ? 'Tu familia' : current.caption}
         </span>
       </article>
       {notice && (
-        <p className="family-notice glass">
+        <p className={`family-notice glass${glow ? ' family-notice-new' : ''}`}>
           <span className="family-notice-icon" aria-hidden="true">
             <MessageCircle size={24} strokeWidth={1.8} />
           </span>

@@ -159,10 +159,44 @@
   object-fit: cover;
   object-position: 50% 30%;
 }
+/* Rotating photos: the incoming one fades in over the outgoing one while both zoom very slowly. */
+.family-photo.is-current {
+  z-index: 1;
+}
+.family-photo-in.kenburns {
+  animation:
+    photo-in 2.6s ease-in-out backwards,
+    kenburns 30s ease-in-out infinite alternate;
+}
+@keyframes photo-in {
+  from {
+    opacity: 0;
+  }
+}
+/* A new family message: the card glows violet for a moment. */
+.family-card-glow {
+  animation: family-glow 4.5s ease-in-out;
+}
+@keyframes family-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(184 160 255 / 0);
+  }
+  30%,
+  60% {
+    box-shadow:
+      0 0 0 3px rgb(200 184 255 / 0.85),
+      0 0 46px 6px rgb(150 120 255 / 0.55);
+  }
+}
+.family-notice-new {
+  animation: stage-rise 700ms var(--ease-out) backwards;
+}
 .family-card::after {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: linear-gradient(180deg, rgb(150 140 255 / 0.18) 0%, rgb(40 40 140 / 0) 40%, rgb(40 44 140 / 0.55) 100%);
   pointer-events: none;
 }
