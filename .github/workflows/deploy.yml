@@ -3,11 +3,9 @@
 # https://isatrujill0.github.io/Delirio/ (Settings → Pages → Source: "Deploy from a branch", gh-pages).
 name: Publicar en GitHub Pages
 
-# TEMPORAL: mientras trabajamos en `cambios-finales`, Pages muestra esa rama.
-# Para volver a publicar desde main, cambia la línea de abajo a: branches: [main]
 on:
   push:
-    branches: [cambios-finales]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
